@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { toast } from 'react-toastify';
+import clsx from "clsx"
 
 const FinanceCard = ({item, onDelete, setShowForm, setDataInput}) => {
   const [deleteForm, setDeleteForm] =useState(false)
@@ -38,7 +39,7 @@ const FinanceCard = ({item, onDelete, setShowForm, setDataInput}) => {
   return (
     <>
     <div className="flex justify-center">
-      <div className={`flex justify-between border-solid w-2/3 border-2 mt-4 mx-6 p-3 rounded-xl text-xl ${item.moneyflow === 'income' ? 'border-green-500' : 'border-red-500'}`}>
+      <div className={clsx("flex justify-between border-solid w-2/3 border-2 mt-4 mx-6 p-3 rounded-xl text-xl", item.moneyflow === 'income' ? 'border-green-500' : 'border-red-500')}>
         <div>
           <p className="font-medium">Transaction Activity : {item.title}</p>
           <p>Nominal : Rp. {new Intl.NumberFormat("id-ID").format(item.nominal)}</p>

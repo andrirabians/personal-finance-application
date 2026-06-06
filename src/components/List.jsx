@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import FinanceCard from "./FinanceCard"
 
-const List = ({refreshKey, setShowForm, setEditForm, setDataInput,setTotalFinance}) => {
+const List = ({refreshKey, setShowForm, setDataInput,setTotalFinance}) => {
     const [finance, setFinance] = useState([])
     const [isLoading, setIsLoading] = useState(true)
 
@@ -28,7 +28,7 @@ useEffect(()=>{
   
   return (
       <div>
-      {finance.map((item)=> <FinanceCard setEditForm={setEditForm} setShowForm={setShowForm} key={item.id} item={item} onDelete={getFinance} setDataInput={setDataInput} />)}
+      {finance.map((item)=> <FinanceCard setShowForm={setShowForm} key={item.id} item={item} onDelete={getFinance} setDataInput={setDataInput} />)}
       
       {(finance.length===0 && !isLoading)&&<p className="text-center mt-4">No List Available, Please input your finance list</p>}
       

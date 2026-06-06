@@ -1,58 +1,55 @@
 import { useState } from "react"
 import List from "./components/List"
 import { ToastContainer, toast } from 'react-toastify'
+import {ErrorMessage, Field, Form, Formik} from 'formik'
+import * as Yup from 'yup'
+import clsx from "clsx"
+
+const validationSchema = Yup.object().shape({
+  title: Yup.string().min(4, 'Title must be at least 4 characters').max(50, 'Title must be at most 50 characters').required('Title is required'),
+  nominal: Yup.number().required('Nominal is required').min(100, "Nominal cannot be less than 100 Rupiah").typeError("Nominal must be a number"),
+  date: Yup.date().required('Date is required').typeError('Invalid date format'),
+  moneyflow: Yup.string().required('Transaction must be selected')
+})
 
 function App() {
-  const [editForm,setEditForm] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [key, setKey] = useState(0)
-  const [dataInput, setDataInput] = useState({
+  const [totalFinance,setTotalFinance] =useState(0)
+  const [initialValues, setInitialValues] = useState({
+    id : "",
     title : "",
     nominal : "",
     date : "",
     moneyflow : ""
-  });
-  const [focus, setFocus] = useState({
-    title : false,
-    nominal : false,
-    date : false,
-    moneyflow : false
   })
-  const [totalFinance,setTotalFinance] =useState(0)
-  
 
-  const postFinance = async(e) =>{
-    e.preventDefault()
-    const url = editForm ? `https://6a1a809abc2f944754924d39.mockapi.io/api/Finance-List/${dataInput.id}` : "https://6a1a809abc2f944754924d39.mockapi.io/api/Finance-List"
+  const postFinance = async(values) =>{
+    const url = initialValues.id ? `https://6a1a809abc2f944754924d39.mockapi.io/api/Finance-List/${values.id}` : "https://6a1a809abc2f944754924d39.mockapi.io/api/Finance-List"
 
     try{
       const response = await fetch(url, {
-        method : editForm ? "PUT" : "POST",
+        method : initialValues.id ? "PUT" : "POST",
         headers : {
           "Content-Type" : "application/json"
         },
-        body : JSON.stringify(dataInput)
+        body : JSON.stringify(values)
       })
       if (response.ok) {
-        toast(editForm ? "Finance list updated successfully!" : "Finance list added successfully!", {autoClose:3000})
+        toast(initialValues.id ? "Finance list updated successfully!" : "Finance list added successfully!", {autoClose:3000})
         setKey(key+1)
       }
     }catch(error){console.error("Error : ",error)}
     finally{
-       setDataInput({
+       setInitialValues({
+        id :"",
         title : "",
         nominal : "",
         date : "",
         moneyflow : ""
        })
-       setFocus({
-        title : false,
-        nominal : false,
-        date : false,
-        moneyflow : false
-       })
       setShowForm(false)
-      setEditForm(false)}
+      }
     }
     
     
@@ -63,66 +60,59 @@ function App() {
      <h1 className="flex justify-center text-3xl font-bold pt-9">Finance Management</h1>
      <section className="bg-gray-100 flex justify-between items-center w-1/2 mx-auto p-4 my-7">
       <p className="text-2xl">Finance List</p>
-      <button className="bg-cyan-900 text-white p-2.5 rounded-xl hover:cursor-pointer" onClick={()=> {setShowForm(true); setEditForm(false);
-      setDataInput({
-      id: "",
-      title: "",
-      nominal: "",
-      date: "",
-      moneyflow: ""
-    });
-    setFocus({
-      title: false,
-      nominal: false,
-      date: false,
-      moneyflow: false
-    });}}>Add Finance List</button>
+      <button className="bg-cyan-900 text-white p-2.5 rounded-xl hover:cursor-pointer" onClick={()=> {setShowForm(true); setInitialValues({
+        id : "",
+        title : "",
+        nominal : "",
+        date : "",
+        moneyflow : ""
+      });}}>Add Finance List</button>
      </section>
      <p className="font-bold text-md text-center">Total Finance : Rp. {new Intl.NumberFormat("id-ID").format(totalFinance)}</p>
-     <List setShowForm={setShowForm} refreshKey={key} setEditForm={setEditForm} setDataInput={setDataInput} setTotalFinance={setTotalFinance} />
+     <List setShowForm={setShowForm} refreshKey={key}  setDataInput={setInitialValues} setTotalFinance={setTotalFinance} />
 
      {showForm && <div className="flex fixed top-0 bottom-0 left-0 right-0 z-10 bg-black/50 justify-center items-center">
-     <div className="bg-gray-300 w-1/3 h-1/2 rounded-xl">
+     <div className="bg-gray-300 w-2/3 h-1/2 rounded-xl px-10">
       <div className="flex justify-between items-start">
-        <h2 className="ml-4 mt-2 text-2xl font-bold">{editForm? "Edit Transaction Activity" :"Transaction Activity" }</h2>
+        <h2 className="ml-4 mt-2 text-2xl font-bold">{initialValues.id ? "Edit Transaction Activity" :"Transaction Activity" }</h2>
         <button onClick={() => {
-          setFocus({
-            title: false,
-            nominal: false,
-            date: false,
-            moneyflow: false
-          });
           setShowForm(false);
-          setEditForm(false);
         }} className="text-3xl mt-2 mr-4">&times;</button>
       </div>
-      <form action="" onSubmit={postFinance}>
-        <div className="mt-3 h-20 flex flex-col ml-4.5 mr-10 gap-2 w-9/10">
-          <label htmlFor="title">Transaction Title</label>
-          <input onBlur={()=> setFocus({...focus, title:true})}  value={dataInput.title} onChange={(e)=> setDataInput({...dataInput, title: e.target.value})} type="text" name="title" className={`border rounded-md ${focus.title && dataInput.title === "" ? "border-red-500" : "focus:outline-cyan-700"} `} />
-          {(focus.title && dataInput.title === "") && <p className="text-xs text-red-600 ">Title is required</p>}
-        </div>
-        <div className="mt-3 h-20 flex flex-col ml-4.5 mr-10 gap-2 w-9/10">
-          <label htmlFor="nominal">Nominal : </label>
-          <input onBlur={()=> setFocus({...focus, nominal:true})}  value={dataInput.nominal} onChange={(e)=> setDataInput({...dataInput, nominal: e.target.value})} type="number" name="nominal" className={`border rounded-md ${focus.nominal && dataInput.nominal === "" ? "border-red-500" : "focus:outline-cyan-700"} `}/>
-          {(focus.nominal && dataInput.nominal === "") && <p className=" text-xs text-red-600">Nominal is required</p>}
-        </div>
-        <div className="mt-3 h-20 flex flex-col ml-4.5 mr-10 gap-2 w-9/10">
+      <Formik initialValues={initialValues} onSubmit={postFinance} validationSchema={validationSchema}> 
+        {(errors, touched)=> <Form>
+          <div className="mt-3 h-20 flex flex-col gap-2 w-full">
+            <label htmlFor="title">Transaction title</label>
+            <Field name="title" type="text" className={clsx("border rounded-md",{"border-red-600" : errors.title && touched.title})}/>
+            {errors.title && touched.title ? (<div className="text-red-600 text-sm">{errors.title}</div>): null}
+            <ErrorMessage name="title" className="text-red-600 text-sm" component="span"/>
+          </div>
+          <div className="mt-3 h-20 flex flex-col gap-2 w-full">
+            <label htmlFor="nominal">Nominal : </label>
+            <Field name="nominal" type="number" className={clsx("border rounded-md",{"border-red-600" : errors.nominal && touched.nominal})}/>
+            {errors.nominal && touched.nominal ? (<div className="text-red-600 text-sm">{errors.nominal}</div>): null}
+            <ErrorMessage name="nominal" className="text-red-600 text-sm" component="span"/>
+          </div>
+        <div className="mt-3 h-20 flex flex-col gap-2 w-full">
           <label htmlFor="date">Date : </label>
-          <input onBlur={()=> setFocus({...focus, date:true})} value={dataInput.date} onChange={(e)=> setDataInput({...dataInput, date: e.target.value})} type="date" name="date" className={`border rounded-md ${focus.date && dataInput.date === "" ? "border-red-500" : "focus:outline-cyan-700"} `} />
-          {(focus.date && dataInput.date === "") && <p className=" text-xs text-red-600">Date is required</p>}
+          <Field name="date" type="date" className={clsx("border rounded-md",{"border-red-600" : errors.date && touched.date})}/>
+          {errors.date && touched.date ? (<div className="text-red-600 text-sm">{errors.date}</div>): null}
+          <ErrorMessage name="date" className="text-red-600 text-sm" component="span"/>
         </div>
-        <div className="mt-3 h-20 flex flex-col ml-4.5 mr-10 gap-2 w-9/10">
+        <div className="mt-3 h-20 flex flex-col gap-2 w-full">
           <label htmlFor="moneyflow">Transaction Type</label>
-          <select  onBlur={()=> setFocus({...focus, moneyflow:true})} value={dataInput.moneyflow} onChange={(e)=> setDataInput({...dataInput, moneyflow: e.target.value})} name="moneyflow" className={`border rounded-md ${focus.moneyflow && dataInput.moneyflow === "" ? "border-red-500" : "focus:outline-cyan-700"} `}>
+          <Field as="select" name="moneyflow" className={clsx("border rounded-md",{"border-red-600" : errors.moneyflow && touched.moneyflow})}>
             <option value="">Choose Type</option>
             <option value="income">Income</option>
             <option value="expense">Expense</option>
-          </select>
-          {(focus.moneyflow && dataInput.moneyflow === "") && <p className="text-xs text-red-600">Transaction type is required</p>}
+          </Field>
+          {errors.moneyflow && touched.moneyflow ? (<div className="text-red-600 text-sm">{errors.moneyflow}</div>): null}
+          <ErrorMessage name="moneyflow" className="text-red-600 text-sm" component="span"/>
         </div>
-        <button disabled={!dataInput.title || !dataInput.nominal || !dataInput.date || !dataInput.moneyflow} className="w-9/10 mx-4 mt-10 bg-cyan-900 text-white p-2.5 rounded-xl disabled:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Submit</button>
-     </form>
+        <button type="submit" className="w-full mt-4 bg-cyan-900 text-white p-2.5 rounded-xl">Save</button>
+          </Form>}
+          
+      </Formik>
      </div>
      
      </div>}

@@ -1,38 +1,29 @@
 # Finance Management App
 
-A modern finance management application built with React that helps users track their income and expenses efficiently. The application provides CRUD functionality, real-time balance calculation, and a clean user interface for managing personal financial transactions.
+A modern finance tracking application built with React that helps users manage their income and expenses efficiently. The application provides a clean interface for recording financial transactions, calculating total balance, and maintaining a complete transaction history.
 
 ## Features
 
-* Create new financial transactions
-* Update existing transactions
+* Add new financial transactions
+* Edit existing transactions
 * Delete transactions with confirmation modal
 * Track income and expense records
 * Automatic total balance calculation
-* Form validation for required fields
-* Loading skeleton while fetching data
+* Form validation using Yup and Formik
+* Responsive user interface
 * Toast notifications for user actions
-* Transactions sorted by latest date
-* Responsive and clean UI
+* Transaction sorting by date
+* Currency formatting in Indonesian Rupiah (IDR)
 
 ## Technologies Used
 
 * React
-* JavaScript (ES6+)
-* Tailwind CSS
+* Formik
+* Yup
 * React Toastify
+* Tailwind CSS
 * MockAPI
-
-## Project Structure
-
-```text
-src/
-├── components/
-│   ├── List.jsx
-│   └── FinanceCard.jsx
-├── App.jsx
-└── main.jsx
-```
+* CLSX
 
 ## Installation
 
@@ -60,39 +51,65 @@ npm install
 npm run dev
 ```
 
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── FinanceCard.jsx
+│   └── List.jsx
+├── App.jsx
+└── main.jsx
+```
+
+## Usage
+
+### Add Transaction
+
+1. Click the **Add Finance List** button.
+2. Fill in the transaction details:
+
+   * Transaction Title
+   * Amount
+   * Date
+   * Transaction Type (Income or Expense)
+3. Click **Save**.
+
+### Edit Transaction
+
+1. Click the edit icon on a transaction card.
+2. Update the desired information.
+3. Save the changes.
+
+### Delete Transaction
+
+1. Click the delete icon.
+2. Confirm the deletion in the modal dialog.
+
+## Validation Rules
+
+| Field            | Validation                |
+| ---------------- | ------------------------- |
+| Title            | Required, 4–50 characters |
+| Nominal          | Required, minimum 100 IDR |
+| Date             | Required, valid date      |
+| Transaction Type | Required                  |
+
 ## API Endpoint
 
-This project uses MockAPI as a temporary backend service.
+The application uses MockAPI for data persistence.
 
 ```text
 https://6a1a809abc2f944754924d39.mockapi.io/api/Finance-List
 ```
 
-## How It Works
 
-### Add Transaction
+## Screenshots
 
-Users can add a new income or expense transaction by filling out the transaction form.
+![Finance Management App](image-1.png)
+![Error Handling](image.png)
 
-### Edit Transaction
+## License
 
-Existing transactions can be modified by clicking the edit button on a transaction card.
+This project is licensed under the MIT License.
 
-### Delete Transaction
-
-Users can remove a transaction after confirming the deletion action.
-
-### Balance Calculation
-
-The application automatically calculates the total balance:
-
-* Income transactions increase the balance.
-* Expense transactions decrease the balance.
-
-## Author
-
-Andri Rabiansyah
-
-## Preview
-
-(![Finance Management App](image.png))

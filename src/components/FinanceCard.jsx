@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { toast } from 'react-toastify';
 
-const FinanceCard = ({item, onDelete, setShowForm, setEditForm, setDataInput}) => {
+const FinanceCard = ({item, onDelete, setShowForm, setDataInput}) => {
   const [deleteForm, setDeleteForm] =useState(false)
 
   const notify = () => toast("List has been deleted!", {autoClose:3000})
@@ -24,8 +24,7 @@ const FinanceCard = ({item, onDelete, setShowForm, setEditForm, setDataInput}) =
   }
 
   const clickCard = ()=>{
-    setShowForm(true); 
-    setEditForm(true); 
+    setShowForm(true);  
     setDataInput(
       {
         title: item.title,
